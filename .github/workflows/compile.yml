@@ -20,11 +20,12 @@ jobs:
 
       - name: Download sing-box
         run: |
-          LATEST=$(curl -s https://api.github.com/repos/SagerNet/sing-box/releases/latest | grep tag_name | cut -d'"' -f4)
-          VERSION=${LATEST#v}
-          wget -q "https://github.com/SagerNet/sing-box/releases/download/${LATEST}/sing-box-${VERSION}-linux-amd64.tar.gz"
-          tar -xzf sing-box-*.tar.gz
-          sudo mv sing-box-*/sing-box /usr/local/bin/
+          SING_BOX_VERSION=1.14.7
+          archive="sing-box-${SING_BOX_VERSION}-linux-amd64.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 --connect-timeout 15 --max-time 120 \
+            --output "$archive" "https://github.com/SagerNet/sing-box/releases/download/v${SING_BOX_VERSION}/${archive}"
+          tar -xzf "$archive"
+          sudo install -m 0755 "sing-box-${SING_BOX_VERSION}-linux-amd64/sing-box" /usr/local/bin/sing-box
           sing-box version
 
       - name: Compile all .json rule sets to .srs
